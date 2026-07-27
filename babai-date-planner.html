@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Love You, Babai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plum-deep:#2b0f22;
+    --plum-mid:#4a1942;
+    --wine:#7a2048;
+    --rose:#ff6b81;
+    --gold:#ffd166;
+    --blush:#fff0f3;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Quicksand',sans-serif;
+    background:var(--plum-deep);
+    color:var(--blush);
+    overflow-x:hidden;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    background:radial-gradient(ellipse at 50% 20%, var(--wine) 0%, var(--plum-mid) 45%, var(--plum-deep) 100%);
+    overflow:hidden;
+    padding:2rem;
+  }
+  .floaters{position:absolute; inset:0; pointer-events:none;}
+  .floater{
+    position:absolute;
+    bottom:-10%;
+    font-size:1.6rem;
+    opacity:0.75;
+    animation-name:drift;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+    filter:drop-shadow(0 0 6px rgba(255,107,129,0.4));
+  }
+  @keyframes drift{
+    0%{transform:translateY(0) translateX(0) rotate(0deg); opacity:0;}
+    10%{opacity:0.8;}
+    90%{opacity:0.6;}
+    100%{transform:translateY(-115vh) translateX(var(--drift-x,20px)) rotate(20deg); opacity:0;}
+  }
+
+  .hero-content{position:relative; z-index:2;}
+  .eyebrow{
+    font-size:0.8rem;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:1.2rem;
+    font-weight:600;
+  }
+  .love-line{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:clamp(2.2rem, 7vw, 4.8rem);
+    line-height:1.15;
+    background:linear-gradient(100deg, var(--blush) 20%, var(--rose) 55%, var(--gold) 85%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:heartbeat 2.6s ease-in-out infinite;
+  }
+  .love-line em{font-style:italic; color:var(--gold); -webkit-text-fill-color:var(--gold);}
+  @keyframes heartbeat{
+    0%,100%{transform:scale(1);}
+    12%{transform:scale(1.045);}
+    24%{transform:scale(1);}
+    36%{transform:scale(1.03);}
+    48%{transform:scale(1);}
+  }
+  .sub-line{
+    margin-top:1.4rem;
+    font-size:1.05rem;
+    color:rgba(255,240,243,0.75);
+    max-width:32ch;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .scroll-cue{
+    margin-top:3.5rem;
+    font-size:0.85rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:rgba(255,240,243,0.55);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .scroll-cue span{
+    width:1px; height:34px;
+    background:linear-gradient(var(--gold), transparent);
+    animation:bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+  /* ---------- PLANNER ---------- */
+  .planner{
+    background:var(--plum-deep);
+    padding:5rem 1.5rem 6rem;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .planner-head{text-align:center; max-width:520px; margin-bottom:3rem;}
+  .planner-eyebrow{
+    font-size:0.75rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--rose); font-weight:700; margin-bottom:0.8rem;
+  }
+  .planner-title{
+    font-family:'Playfair Display', serif;
+    font-size:clamp(1.8rem, 4vw, 2.6rem);
+    font-weight:700;
+    margin-bottom:0.8rem;
+  }
+  .planner-sub{color:rgba(255,240,243,0.65); font-size:0.98rem;}
+
+  .step{
+    width:100%;
+    max-width:780px;
+    margin-bottom:2.5rem;
+    display:none;
+    animation:fadeUp 0.5s ease both;
+  }
+  .step.active{display:block;}
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .step-label{
+    font-size:0.78rem; letter-spacing:0.25em; text-transform:uppercase;
+    color:var(--gold); font-weight:700; margin-bottom:1rem; text-align:center;
+  }
+
+  .date-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(84px,1fr));
+    gap:0.8rem;
+  }
+  .date-card, .option-card{
+    background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:14px;
+    padding:1rem 0.6rem;
+    text-align:center;
+    cursor:pointer;
+    transition:transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    color:var(--blush);
+  }
+  .date-card:hover, .option-card:hover{
+    transform:translateY(-4px);
+    border-color:var(--rose);
+    background:linear-gradient(160deg, rgba(255,107,129,0.18), rgba(255,209,102,0.06));
+  }
+  .date-card.selected, .option-card.selected{
+    border-color:var(--gold);
+    background:linear-gradient(160deg, rgba(255,209,102,0.22), rgba(255,107,129,0.1));
+    box-shadow:0 0 0 1px var(--gold);
+  }
+  .date-card .dow{font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; opacity:0.6; margin-bottom:0.35rem;}
+  .date-card .dom{font-family:'Playfair Display', serif; font-size:1.6rem; font-weight:700;}
+  .date-card .mon{font-size:0.7rem; opacity:0.6; margin-top:0.2rem;}
+
+  .option-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(160px,1fr));
+    gap:1rem;
+  }
+  .option-card{padding:1.6rem 1rem;}
+  .option-card .emoji{font-size:2.1rem; display:block; margin-bottom:0.5rem;}
+  .option-card .label{font-weight:600; font-size:1.05rem;}
+  .option-card .desc{font-size:0.8rem; opacity:0.6; margin-top:0.3rem;}
+
+  /* ---------- TICKET (confirmation) ---------- */
+  .ticket-wrap{display:flex; justify-content:center;}
+  .ticket{
+    position:relative;
+    width:100%;
+    max-width:420px;
+    background:linear-gradient(160deg, #3a1230, #2b0f22);
+    border-radius:18px;
+    padding:2rem 1.8rem;
+    text-align:center;
+    border:1px solid rgba(255,209,102,0.35);
+  }
+  .ticket::before, .ticket::after{
+    content:"";
+    position:absolute;
+    width:22px; height:22px;
+    background:var(--plum-deep);
+    border-radius:50%;
+    top:50%;
+    transform:translateY(-50%);
+  }
+  .ticket::before{left:-11px;}
+  .ticket::after{right:-11px;}
+  .ticket-perf{
+    border-top:2px dashed rgba(255,240,243,0.25);
+    margin:1.4rem 0;
+  }
+  .ticket-eyebrow{
+    font-size:0.72rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--rose); font-weight:700; margin-bottom:0.6rem;
+  }
+  .ticket-heart{font-size:2rem; margin-bottom:0.4rem;}
+  .ticket-title{
+    font-family:'Playfair Display', serif;
+    font-size:1.5rem; font-weight:700; color:var(--gold);
+  }
+  .ticket-detail{
+    display:flex; justify-content:space-between;
+    font-size:0.92rem; padding:0.4rem 0;
+    color:rgba(255,240,243,0.85);
+  }
+  .ticket-detail b{color:var(--blush); font-weight:600;}
+  .ticket-note{
+    margin-top:1.2rem; font-size:0.9rem; color:rgba(255,240,243,0.7); font-style:italic;
+  }
+  .replan{
+    margin-top:1.6rem;
+    background:none;
+    border:1px solid rgba(255,240,243,0.3);
+    color:var(--blush);
+    padding:0.6rem 1.4rem;
+    border-radius:999px;
+    font-family:'Quicksand',sans-serif;
+    font-size:0.85rem;
+    cursor:pointer;
+    transition:border-color 0.2s ease, color 0.2s ease;
+  }
+  .replan:hover{border-color:var(--gold); color:var(--gold);}
+
+  footer{
+    text-align:center;
+    padding:2.5rem 1rem 3rem;
+    font-size:0.8rem;
+    color:rgba(255,240,243,0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .love-line, .floater, .scroll-cue span{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="floaters" id="floaters"></div>
+  <div class="hero-content">
+    <div class="eyebrow">A little something for you</div>
+    <div class="love-line">I love you, <em>Babai (Nikita Sutradhar)</em></div>
+    <p class="sub-line">Every day with you feels like a date worth planning. Let's pick our next one 👇</p>
+    <div class="scroll-cue"><span></span>scroll down</div>
+  </div>
+</section>
+
+<section class="planner" id="planner">
+  <div class="planner-head">
+    <div class="planner-eyebrow">Our Next Date</div>
+    <div class="planner-title">Plan it with me 💌</div>
+    <p class="planner-sub">Pick a day, a time, and what we're doing.</p>
+  </div>
+
+  <div class="step active" id="step-date">
+    <div class="step-label">Step 1 — Choose a date</div>
+    <div class="date-grid" id="dateGrid"></div>
+  </div>
+
+  <div class="step" id="step-time">
+    <div class="step-label">Step 2 — Morning or evening?</div>
+    <div class="option-grid">
+      <div class="option-card" data-time="Morning">
+        <span class="emoji">🌅</span>
+        <span class="label">Morning</span>
+        <span class="desc">Sunlight, coffee, us</span>
+      </div>
+      <div class="option-card" data-time="Evening">
+        <span class="emoji">🌆</span>
+        <span class="label">Evening</span>
+        <span class="desc">Lights, calm, closeness</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" id="step-activity">
+    <div class="step-label">Step 3 — Movie or dine-in?</div>
+    <div class="option-grid">
+      <div class="option-card" data-activity="Movie Date 🎬">
+        <span class="emoji">🎬</span>
+        <span class="label">Movie</span>
+        <span class="desc">Popcorn, your shoulder</span>
+      </div>
+      <div class="option-card" data-activity="Dine-in 🍽️">
+        <span class="emoji">🍽️</span>
+        <span class="label">Dine-in</span>
+        <span class="desc">Just us, good food</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" id="step-confirm">
+    <div class="step-label">It's a date 💕</div>
+    <div class="ticket-wrap">
+      <div class="ticket">
+        <div class="ticket-heart">💖</div>
+        <div class="ticket-eyebrow">Admit Two</div>
+        <div class="ticket-title">Us, Together</div>
+        <div class="ticket-perf"></div>
+        <div class="ticket-detail"><span>Date</span><b id="tDate">—</b></div>
+        <div class="ticket-detail"><span>Time</span><b id="tTime">—</b></div>
+        <div class="ticket-detail"><span>Plan</span><b id="tActivity">—</b></div>
+        <div class="ticket-note">Save the date, Babai. I'll be counting the hours. 🥰</div>
+        <button class="replan" id="replanBtn">Plan another date</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>made with 💗 just for you</footer>
+
+<script>
+  // ---------- floating hearts/emoji background ----------
+  const floaterEmojis = ['💗','💕','💖','✨','🌹','💌','💫'];
+  const floatersEl = document.getElementById('floaters');
+  const FLOATER_COUNT = 26;
+  for(let i=0;i<FLOATER_COUNT;i++){
+    const el = document.createElement('span');
+    el.className='floater';
+    el.textContent = floaterEmojis[Math.floor(Math.random()*floaterEmojis.length)];
+    el.style.left = Math.random()*100+'%';
+    el.style.setProperty('--drift-x', (Math.random()*160-80)+'px');
+    el.style.fontSize = (1 + Math.random()*1.6)+'rem';
+    const duration = 9 + Math.random()*10;
+    el.style.animationDuration = duration+'s';
+    el.style.animationDelay = (Math.random()*duration)+'s';
+    floatersEl.appendChild(el);
+  }
+
+  // ---------- date grid ----------
+  const dateGrid = document.getElementById('dateGrid');
+  const dowNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const monNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const today = new Date();
+  const dateButtons = [];
+  for(let i=0;i<14;i++){
+    const d = new Date(today);
+    d.setDate(today.getDate()+i);
+    const card = document.createElement('div');
+    card.className='date-card';
+    card.innerHTML = `<div class="dow">${dowNames[d.getDay()]}</div><div class="dom">${d.getDate()}</div><div class="mon">${monNames[d.getMonth()]}</div>`;
+    card.dataset.full = `${dowNames[d.getDay()]}, ${d.getDate()} ${monNames[d.getMonth()]} ${d.getFullYear()}`;
+    card.addEventListener('click', ()=>{
+      dateButtons.forEach(b=>b.classList.remove('selected'));
+      card.classList.add('selected');
+      state.date = card.dataset.full;
+      showStep('step-time');
+    });
+    dateGrid.appendChild(card);
+    dateButtons.push(card);
+  }
+
+  // ---------- state + step logic ----------
+  const state = {date:null, time:null, activity:null};
+
+  function showStep(id){
+    document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById(id).scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  document.querySelectorAll('#step-time .option-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      document.querySelectorAll('#step-time .option-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.time = card.dataset.time;
+      showStep('step-activity');
+    });
+  });
+
+  document.querySelectorAll('#step-activity .option-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      document.querySelectorAll('#step-activity .option-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.activity = card.dataset.activity;
+      document.getElementById('tDate').textContent = state.date;
+      document.getElementById('tTime').textContent = state.time;
+      document.getElementById('tActivity').textContent = state.activity;
+      showStep('step-confirm');
+    });
+  });
+
+  document.getElementById('replanBtn').addEventListener('click', ()=>{
+    dateButtons.forEach(b=>b.classList.remove('selected'));
+    document.querySelectorAll('.option-card').forEach(c=>c.classList.remove('selected'));
+    state.date=null; state.time=null; state.activity=null;
+    showStep('step-date');
+  });
+</script>
+
+</body>
+</html>
